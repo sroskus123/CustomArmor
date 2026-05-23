@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sroskus Custom Items - Server Owner Guide</title>
+  <meta name="description" content="Standalone server-owner documentation for Sroskus Custom Items, a Fabric 1.21.1 dynamic content mod.">
+  <style>
+    /* Hallmark · macrostructure: Long Document · tone: technical field guide · anchor hue: violet */
+    /* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 */
+    :root {
+      --color-paper: oklch(98% 0.008 282);
+      --color-paper-2: oklch(94% 0.015 282);
+      --color-paper-3: oklch(89% 0.022 282);
+      --color-ink: oklch(18% 0.025 276);
+      --color-muted: oklch(45% 0.03 276);
+      --color-soft: oklch(63% 0.04 276);
+      --color-rule: oklch(82% 0.025 276);
+      --color-accent: oklch(48% 0.19 292);
+      --color-accent-2: oklch(61% 0.16 205);
+      --color-accent-ink: oklch(98% 0.01 282);
+      --color-code: oklch(21% 0.035 276);
+      --color-code-rule: oklch(33% 0.045 276);
+      --color-good: oklch(48% 0.11 152);
+      --color-warn: oklch(58% 0.13 72);
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-body: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --space-2xs: 0.25rem;
+      --space-xs: 0.5rem;
+      --space-sm: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.45rem;
+      --text-2xl: 2rem;
+      --text-display: clamp(2.4rem, 7vw, 5.6rem);
+      --radius-sm: 0.35rem;
+      --radius-md: 0.5rem;
+      --rule-sm: 1px;
+      --dur-fast: 120ms;
+      --dur-med: 180ms;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: clip;
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-body);
+      line-height: 1.55;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    a {
+      color: var(--color-accent);
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover {
+      color: var(--color-accent-2);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--color-accent-2);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: var(--space-xl);
+      border-right: var(--rule-sm) solid var(--color-rule);
+      background: var(--color-paper-2);
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xl);
+    }
+
+    .mark {
+      width: 2.5rem;
+      height: 2.5rem;
+      border: var(--rule-sm) solid var(--color-ink);
+      background:
+        linear-gradient(90deg, var(--color-accent) 0 50%, var(--color-ink) 50% 100%),
+        linear-gradient(0deg, var(--color-accent-2) 0 50%, var(--color-paper) 50% 100%);
+      background-blend-mode: normal;
+      image-rendering: pixelated;
+    }
+
+    .brand strong {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      line-height: 1.05;
+    }
+
+    .brand span {
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+    }
+
+    .search {
+      width: 100%;
+      border: var(--rule-sm) solid var(--color-rule);
+      border-radius: var(--radius-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font: inherit;
+    }
+
+    .nav {
+      display: grid;
+      gap: var(--space-2xs);
+      margin-top: var(--space-lg);
+    }
+
+    .nav a {
+      display: block;
+      border-radius: var(--radius-sm);
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--color-muted);
+      text-decoration: none;
+      transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .nav a:hover,
+    .nav a.is-active {
+      background: var(--color-paper-3);
+      color: var(--color-ink);
+    }
+
+    main {
+      width: 100%;
+      max-width: 78rem;
+      min-width: 0;
+      margin: 0 auto;
+      padding: var(--space-2xl);
+    }
+
+    .hero {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) 0 var(--space-3xl);
+      border-bottom: var(--rule-sm) solid var(--color-rule);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      line-height: 1.08;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      max-width: 14ch;
+      font-size: var(--text-display);
+    }
+
+    h2 {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-xl);
+      border-top: var(--rule-sm) solid var(--color-rule);
+      font-size: var(--text-2xl);
+    }
+
+    h3 {
+      margin-top: var(--space-xl);
+      font-size: var(--text-xl);
+    }
+
+    p {
+      max-width: 75ch;
+      margin: var(--space-md) 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .lead {
+      max-width: 74ch;
+      font-size: var(--text-lg);
+      color: var(--color-muted);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .status {
+      border-top: 3px solid var(--color-accent);
+      padding: var(--space-md) 0 0;
+    }
+
+    .status b {
+      display: block;
+      font-size: var(--text-lg);
+    }
+
+    .status span {
+      display: block;
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+    }
+
+    .callout {
+      margin-top: var(--space-lg);
+      border-left: 4px solid var(--color-accent);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--color-paper-2);
+    }
+
+    .callout.warning {
+      border-left-color: var(--color-warn);
+    }
+
+    .callout.good {
+      border-left-color: var(--color-good);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .table-wrap {
+      margin-top: var(--space-md);
+      overflow-x: auto;
+      border: var(--rule-sm) solid var(--color-rule);
+      border-radius: var(--radius-md);
+      background: var(--color-paper);
+    }
+
+    table {
+      width: 100%;
+      min-width: 38rem;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-sm) solid var(--color-rule);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--color-paper-2);
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    code,
+    pre {
+      font-family: var(--font-mono);
+    }
+
+    code {
+      border: var(--rule-sm) solid var(--color-rule);
+      border-radius: var(--radius-sm);
+      padding: 0.08rem 0.28rem;
+      background: var(--color-paper-2);
+      font-size: 0.92em;
+    }
+
+    .code-block {
+      position: relative;
+      margin-top: var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--color-code);
+      color: var(--color-accent-ink);
+      overflow: hidden;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: var(--space-lg);
+      overflow-x: auto;
+      scrollbar-color: var(--color-code-rule) var(--color-code);
+      font-size: var(--text-sm);
+      line-height: 1.55;
+    }
+
+    .code-block code {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .copy {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      border: var(--rule-sm) solid var(--color-code-rule);
+      border-radius: var(--radius-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--color-code-rule);
+      color: var(--color-accent-ink);
+      font: 600 var(--text-sm) var(--font-body);
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+    }
+
+    .copy:hover,
+    .copy.is-hover {
+      transform: translateY(-1px);
+    }
+
+    .copy:active,
+    .copy.is-active {
+      transform: translateY(1px);
+    }
+
+    .copy:disabled,
+    .copy.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    ul,
+    ol {
+      max-width: 75ch;
+      margin: var(--space-md) 0 0;
+      padding-left: var(--space-lg);
+    }
+
+    li + li {
+      margin-top: var(--space-xs);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+
+    .pill {
+      border: var(--rule-sm) solid var(--color-rule);
+      border-radius: 999px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--color-paper-2);
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+      white-space: nowrap;
+    }
+
+    .doc-section {
+      min-width: 0;
+    }
+
+    .doc-section.is-hidden {
+      display: none;
+    }
+
+    footer {
+      margin-top: var(--space-3xl);
+      padding-top: var(--space-xl);
+      border-top: var(--rule-sm) solid var(--color-rule);
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        display: block;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: var(--space-lg);
+        border-right: 0;
+        border-bottom: var(--rule-sm) solid var(--color-rule);
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      main {
+        padding: var(--space-lg);
+      }
+
+      .status-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .nav {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: var(--space-md);
+      }
+
+      .code-block pre {
+        padding: var(--space-xl) var(--space-md) var(--space-md);
+        font-size: 0.78rem;
+      }
+
+      .copy {
+        left: var(--space-sm);
+        right: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: var(--dur-fast) !important;
+        animation-duration: var(--dur-fast) !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <strong>Sroskus Custom Items</strong>
+        <span>Fabric 1.21.1 server-owner guide</span>
+      </div>
+      <label for="filter">Filter docs</label>
+      <input class="search" id="filter" type="search" placeholder="Search items, sync, armor..." autocomplete="off">
+      <nav class="nav" aria-label="Documentation sections">
+        <a href="#overview">Overview</a>
+        <a href="#install">Install</a>
+        <a href="#folders">Folders</a>
+        <a href="#sync">Client Sync</a>
+        <a href="#registry">Registry JSON</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#drops">Drops</a>
+        <a href="#models">Textures & Models</a>
+        <a href="#reload">Reload Flow</a>
+        <a href="#limits">Limits</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero" id="overview">
+        <div>
+          <h1>Dynamic content for Fabric servers.</h1>
+          <p class="lead">Sroskus Custom Items lets server owners add items, weapons, tools, armor, blocks, recipes, models, textures, and random block drops from JSON files without shipping a new mod build every content update.</p>
+        </div>
+        <div class="status-grid" aria-label="Project facts">
+          <div class="status"><b>Fabric 1.21.1</b><span>Java 21, mod installed on server and clients.</span></div>
+          <div class="status"><b>Hot reload</b><span><code>/sroskus_ce reload</code> updates loaded content.</span></div>
+          <div class="status"><b>Auto cache</b><span>Clients cache server assets by content hash.</span></div>
+          <div class="status"><b>Large pools</b><span>Designed for 1k+ server content entries.</span></div>
+        </div>
+      </header>
+
+      <section class="doc-section" id="install" data-keywords="install fabric java client server modpack config">
+        <h2>Install</h2>
+        <p>Install the mod once on the dedicated server and on every client. Server owners then manage gameplay content from the world folder. Players do not need to manually copy every server texture or JSON file if the server sends the asset cache during join.</p>
+        <div class="callout good">
+          <strong>Deployment rule:</strong> the mod must exist on both sides. The server is authoritative for stats, recipes, drops, block behavior, and armor behavior. The client receives render assets and registry metadata through the sync cache.
+        </div>
+        <div class="callout warning">
+          <strong>GeckoLib rule:</strong> GeckoLib is optional for normal content. If any server JSON uses <code>"renderer": "geckolib"</code>, joining clients must install GeckoLib for Fabric 1.21.1.
+        </div>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>Server:
+mods/sroskus-item-&lt;version&gt;.jar
+world/Sroskus_Customitems/
+
+Client:
+mods/sroskus-item-&lt;version&gt;.jar
+.minecraft/Sroskus_Customitems/cache/&lt;server-content-hash&gt;/</code></pre>
+        </div>
+        <h3>Config</h3>
+        <p>The config file lives in the normal Minecraft config folder. In dev it appears under <code>run/config/</code>.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code># .minecraft/config/sroskus_item.properties
+generateexamples=true</code></pre>
+        </div>
+        <p>When <code>generateexamples</code> is true, the mod creates example JSON files, textures, model templates, armor UV templates, GeckoLib model examples, and readmes in each content folder. Keep it enabled for first setup, then disable it if you want a completely hand-managed production folder.</p>
+      </section>
+
+      <section class="doc-section" id="folders" data-keywords="folder structure registry textures models drops examples organized tabs">
+        <h2>Folders</h2>
+        <p>Use the organized folder layout below. Legacy flat files under <code>registry/</code> still load, but category folders are the public layout and match the creative tabs.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>Sroskus_Customitems/
+  registry/
+    items/
+    weapons_and_tools/
+    armors/
+    blocks/
+  textures/
+    items/
+    weapons_and_tools/
+    armors/
+    blocks/
+    models/armor/
+  models/
+    items/
+    weapons_and_tools/
+    armors/
+    blocks/
+  geo/
+    items/
+    weapons_and_tools/
+    armors/
+  animations/
+    items/
+    weapons_and_tools/
+    armors/
+  drops/
+  templates/
+  generated_datapack/
+  generated_resource_pack/</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Folder</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>registry/items</code></td><td>Generic materials and non-tool items.</td></tr>
+              <tr><td><code>registry/weapons_and_tools</code></td><td>Swords, pickaxes, axes, shovels, and hoes.</td></tr>
+              <tr><td><code>registry/armors</code></td><td>Helmets, chestplates, leggings, and boots.</td></tr>
+              <tr><td><code>registry/blocks</code></td><td>Custom placeable blocks and block items.</td></tr>
+              <tr><td><code>textures</code></td><td>PNG item icons, block textures, and armor layers.</td></tr>
+              <tr><td><code>models</code></td><td>Optional vanilla model JSON with custom UV/display data.</td></tr>
+              <tr><td><code>geo</code></td><td>Optional GeckoLib <code>.geo.json</code> models for 3D weapons, tools, items, and armor.</td></tr>
+              <tr><td><code>animations</code></td><td>Optional GeckoLib <code>.animation.json</code> files.</td></tr>
+              <tr><td><code>drops</code></td><td>Random block drop rules.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-section" id="sync" data-keywords="sync cache multiplayer join loading download assets hash server clients">
+        <h2>Client Sync</h2>
+        <p>On multiplayer join, the server sends a content manifest during the Fabric configuration phase. The client checks its local cache by hash. If the hash is missing, the client requests the content archive, receives it in chunks, extracts it into the cache, and mounts the generated resource pack.</p>
+        <div class="callout">
+          <strong>Different servers are safe.</strong> Each server content state is cached under its own hash, so one client can join multiple servers without replacing another server's assets.
+        </div>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>.minecraft/Sroskus_Customitems/cache/
+  9b47d9.../
+    registry/
+    textures/
+    models/
+    geo/
+    animations/
+  f13ac2.../
+    registry/
+    textures/
+    models/
+    geo/
+    animations/</code></pre>
+        </div>
+        <p>The generated resource pack is created locally from the active cache. This is what makes item icons, block models, item models, armor layer textures, and GeckoLib model assets render on the client.</p>
+        <div class="pill-row" aria-label="Sync details">
+          <span class="pill">SHA-256 content hash</span>
+          <span class="pill">Configuration-phase download</span>
+          <span class="pill">Chunked archive transfer</span>
+          <span class="pill">Safe zip extraction</span>
+          <span class="pill">Reload sync for online players</span>
+        </div>
+      </section>
+
+      <section class="doc-section" id="registry" data-keywords="json item weapon tool armor block schema fields examples">
+        <h2>Registry JSON</h2>
+        <p>Each registry JSON file creates one content definition. File names can differ from IDs, but the <code>id</code> must be lowercase and use only letters, numbers, underscores, hyphens, dots, or slashes.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Field</th><th>Used by</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>All</td><td>Stable content ID used by recipes and drops.</td></tr>
+              <tr><td><code>type</code></td><td>All</td><td><code>item</code>, <code>sword</code>, <code>pickaxe</code>, <code>axe</code>, <code>shovel</code>, <code>hoe</code>, <code>helmet</code>, <code>chestplate</code>, <code>leggings</code>, <code>boots</code>, <code>block</code>.</td></tr>
+              <tr><td><code>displayName</code></td><td>All</td><td>Name shown in game.</td></tr>
+              <tr><td><code>texture</code></td><td>All</td><td>Relative PNG path inside <code>textures/</code>.</td></tr>
+              <tr><td><code>model</code></td><td>Items, tools, armor items, blocks</td><td>Optional JSON path inside <code>models/</code>. If missing, a default model is generated.</td></tr>
+              <tr><td><code>stackSize</code></td><td>Items, blocks</td><td>Clamped from 1 to 64.</td></tr>
+              <tr><td><code>durability</code></td><td>Tools, weapons, armor</td><td>Runtime behavior reads this value from the definition.</td></tr>
+              <tr><td><code>attackDamage</code>, <code>attackSpeed</code>, <code>miningSpeed</code></td><td>Weapons and tools</td><td>Controls combat and mining behavior.</td></tr>
+              <tr><td><code>armor</code>, <code>toughness</code>, <code>knockbackResistance</code></td><td>Armor</td><td>Controls equipped armor attributes.</td></tr>
+              <tr><td><code>armorTexture</code></td><td>Armor</td><td>Shared armor layer filename prefix for a full armor set. Use lowercase letters, numbers, underscores, hyphens, or dots.</td></tr>
+              <tr><td><code>hardness</code>, <code>resistance</code>, <code>lightLevel</code></td><td>Blocks</td><td>Block strength and emitted light. Light is clamped from 0 to 15.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Material Item</h3>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "id": "ruby_ingot",
+  "type": "item",
+  "displayName": "Ruby Ingot",
+  "texture": "items/ruby_ingot.png",
+  "stackSize": 64
+}</code></pre>
+        </div>
+
+        <h3>Sword</h3>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "id": "ruby_sword",
+  "type": "sword",
+  "displayName": "Ruby Sword",
+  "texture": "weapons_and_tools/ruby_sword.png",
+  "model": "weapons_and_tools/ruby_sword.json",
+  "stackSize": 1,
+  "durability": 750,
+  "attackDamage": 8.0,
+  "attackSpeed": -2.4,
+  "miningSpeed": 1.0,
+  "recipe": {
+    "type": "shaped",
+    "pattern": [" A ", " A ", " B "],
+    "keys": {
+      "A": "ruby_ingot",
+      "B": "minecraft:stick"
+    },
+    "count": 1
+  }
+}</code></pre>
+        </div>
+
+        <h3>Armor Piece</h3>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "id": "ruby_chestplate",
+  "type": "chestplate",
+  "displayName": "Ruby Chestplate",
+  "texture": "armors/ruby_chestplate.png",
+  "armorTexture": "ruby",
+  "durability": 700,
+  "armor": 9,
+  "toughness": 2,
+  "knockbackResistance": 0.05
+}</code></pre>
+        </div>
+
+        <h3>Block</h3>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "id": "ruby_block",
+  "type": "block",
+  "displayName": "Ruby Block",
+  "texture": "blocks/ruby_block.png",
+  "stackSize": 64,
+  "hardness": 3.0,
+  "resistance": 9.0,
+  "lightLevel": 6
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="recipes" data-keywords="recipe crafting shaped shapeless ingredients count keys">
+        <h2>Recipes</h2>
+        <p>Recipes are defined inside registry JSON. Custom IDs can reference other custom content from the same content folder, or vanilla and modded namespaced IDs such as <code>minecraft:diamond</code>.</p>
+        <div class="two-col">
+          <div>
+            <h3>Shaped</h3>
+            <div class="code-block">
+              <button class="copy" type="button">Copy</button>
+              <pre><code>{
+  "type": "shaped",
+  "pattern": ["AAA", " B ", " B "],
+  "keys": {
+    "A": "ruby_ingot",
+    "B": "minecraft:stick"
+  },
+  "count": 1
+}</code></pre>
+            </div>
+          </div>
+          <div>
+            <h3>Shapeless</h3>
+            <div class="code-block">
+              <button class="copy" type="button">Copy</button>
+              <pre><code>{
+  "type": "shapeless",
+  "ingredients": [
+    "ruby_block"
+  ],
+  "count": 9
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="drops" data-keywords="drops chance random block break survival creative bedrock barrier">
+        <h2>Drops</h2>
+        <p>Drop rules apply after a successful survival block break. Creative-mode block breaks do not trigger custom drops.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "block": "minecraft:cobblestone",
+  "drop": "ruby_sword",
+  "amount": 1,
+  "chance": 5.0
+}</code></pre>
+        </div>
+        <ul>
+          <li><code>block</code> must be a valid namespaced block ID.</li>
+          <li><code>drop</code> can be a custom content ID or a vanilla/modded item ID.</li>
+          <li><code>chance</code> is a percent value from 0 to 100.</li>
+          <li>Invalid drop files are logged and skipped instead of crashing the server.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="models" data-keywords="textures models uv armor layer vanilla biped png resource pack item model">
+        <h2>Textures & Models</h2>
+        <p>Textures and models are copied into the generated resource pack on the client. Keep asset paths lowercase and relative. Do not use drive letters, absolute paths, or <code>..</code>.</p>
+        <h3>Item, Tool, Weapon, and Block Icons</h3>
+        <ul>
+          <li>Use square PNG files such as 16x16, 32x32, 64x64, or larger square sizes.</li>
+          <li>If <code>model</code> is missing, the mod generates a flat item or block model from <code>texture</code>.</li>
+          <li>If <code>model</code> is present, the JSON is copied from <code>models/</code> and can use vanilla item model fields, including <code>parent</code>, <code>textures</code>, <code>display</code>, <code>elements</code>, and UV arrays.</li>
+        </ul>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "sroskus_item:item/weapons_and_tools/ruby_sword"
+  }
+}</code></pre>
+        </div>
+
+        <h3>Worn Armor UV</h3>
+        <p>Armor supports vanilla biped armor layer textures by default, or GeckoLib 3D armor when registry JSON sets <code>"renderer": "geckolib"</code>. Vanilla armor sets should share one <code>armorTexture</code> value, then provide both layer files.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>Sroskus_Customitems/textures/models/armor/ruby_layer_1.png
+Sroskus_Customitems/textures/models/armor/ruby_layer_2.png</code></pre>
+        </div>
+        <ul>
+          <li><code>layer_1</code> is used by helmet, chestplate, and boots.</li>
+          <li><code>layer_2</code> is used by leggings.</li>
+          <li>Supported layer sizes are vanilla-compatible 2:1 PNGs: 64x32, 128x64, 256x128, or larger same-ratio images.</li>
+          <li>If layer files are missing, the mod generates fallback layers so the server keeps running.</li>
+        </ul>
+
+        <h3>GeckoLib Models</h3>
+        <p>Use GeckoLib when a creator needs a 3D weapon, tool, item, or custom worn armor model. Normal flat items and vanilla armor UVs do not need GeckoLib.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>{
+  "id": "void_sword",
+  "type": "sword",
+  "displayName": "Void Sword",
+  "texture": "weapons_and_tools/void_sword.png",
+  "renderer": "geckolib",
+  "geo": {
+    "model": "weapons_and_tools/void_sword.geo.json",
+    "texture": "weapons_and_tools/void_sword.png",
+    "animation": "weapons_and_tools/void_sword.animation.json",
+    "idleAnimation": "animation.void_sword.idle"
+  }
+}</code></pre>
+        </div>
+        <ul>
+          <li>Put models under <code>geo/</code>, animations under <code>animations/</code>, and textures under <code>textures/</code>.</li>
+          <li>Armor models should use bones named <code>armorHead</code>, <code>armorBody</code>, <code>armorRightArm</code>, <code>armorLeftArm</code>, <code>armorRightLeg</code>, <code>armorLeftLeg</code>, <code>armorRightBoot</code>, and <code>armorLeftBoot</code>.</li>
+          <li>First pass supports static models plus one optional looping idle animation.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="reload" data-keywords="reload command workflow hot slots creative tabs generated pack datapack">
+        <h2>Reload Flow</h2>
+        <p>Use the reload command after editing JSON, textures, models, or drops. Both command aliases are available.</p>
+        <div class="code-block">
+          <button class="copy" type="button">Copy</button>
+          <pre><code>/sroskus_ce reload
+/sroskus_CE reload</code></pre>
+        </div>
+        <ol>
+          <li>Edit files in the server world <code>Sroskus_Customitems</code> folder.</li>
+          <li>Run <code>/sroskus_ce reload</code>.</li>
+          <li>The server validates JSON and updates recipes, drops, stats, blocks, and slots.</li>
+          <li>Online clients receive the new manifest and cache update.</li>
+          <li>The generated datapack and generated resource pack are rebuilt.</li>
+        </ol>
+        <p>New live content uses pre-registered hot slots such as <code>sroskus_item:hot_sword_001</code>. This is what allows reloads without restarting Minecraft. Restarting keeps assignment stable when file ordering stays stable.</p>
+      </section>
+
+      <section class="doc-section" id="limits" data-keywords="limits capacity pools public release large servers 1000 items slots">
+        <h2>Limits</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pool</th><th>Capacity</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Generic items</td><td>2048 slots</td></tr>
+              <tr><td>Blocks</td><td>1024 slots</td></tr>
+              <tr><td>Swords</td><td>512 slots</td></tr>
+              <tr><td>Pickaxes, axes, shovels, hoes</td><td>512 slots per tool type</td></tr>
+              <tr><td>Helmets, chestplates, leggings, boots</td><td>512 slots per armor piece type</td></tr>
+              <tr><td>Armor texture materials</td><td>512 sets</td></tr>
+              <tr><td>GeckoLib render slots</td><td>512 generic items and 512 per weapon/tool/armor type</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warning">
+          <strong>Production note:</strong> the mod is built for 1k+ content entries, but large texture packs can create large join downloads. Keep source PNGs optimized and avoid unused files in the synced folders.
+        </div>
+      </section>
+
+      <section class="doc-section" id="troubleshooting" data-keywords="troubleshooting errors invalid duplicate missing texture cache delete server test build">
+        <h2>Troubleshooting</h2>
+        <h3>Item shows as missing texture</h3>
+        <p>Check that <code>texture</code> points to an existing PNG under <code>textures/</code>, uses lowercase characters, and does not include a namespace. Example: <code>weapons_and_tools/ruby_sword.png</code>.</p>
+        <h3>Custom model does not apply</h3>
+        <p>Check that <code>model</code> points to a JSON under <code>models/</code>. The model's texture references should usually use the generated namespace path such as <code>sroskus_item:item/weapons_and_tools/ruby_sword</code>.</p>
+        <h3>Armor item icon is correct, but worn armor is wrong</h3>
+        <p>Make sure every armor piece in the set has the same <code>armorTexture</code> value and that both armor layer files exist under <code>textures/models/armor/</code>.</p>
+        <h3>Server says GeckoLib is required</h3>
+        <p>At least one loaded JSON uses <code>"renderer": "geckolib"</code>. Install GeckoLib for Fabric 1.21.1 on the client, then join again.</p>
+        <h3>Player cache looks stale</h3>
+        <p>Delete the specific cache hash folder, or delete <code>.minecraft/Sroskus_Customitems/cache/</code>. The next server join downloads the current server content again.</p>
+        <h3>JSON errors</h3>
+        <p>Invalid files are logged with the relative path. Fix the file, then run <code>/sroskus_ce reload</code>. The server should skip bad files instead of crashing.</p>
+      </section>
+
+      <footer>
+        <p>Standalone docs for Sroskus Custom Items. Last updated for the current Fabric 1.21.1 implementation.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const filter = document.querySelector("#filter");
+    const sections = Array.from(document.querySelectorAll(".doc-section"));
+    const navLinks = Array.from(document.querySelectorAll(".nav a"));
+
+    function normalize(value) {
+      return value.toLowerCase().trim();
+    }
+
+    filter.addEventListener("input", () => {
+      const query = normalize(filter.value);
+      sections.forEach((section) => {
+        const text = normalize(section.textContent + " " + section.dataset.keywords);
+        section.classList.toggle("is-hidden", query.length > 0 && !text.includes(query));
+      });
+    });
+
+    document.querySelectorAll(".copy").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const code = button.parentElement.querySelector("code").textContent;
+        try {
+          await navigator.clipboard.writeText(code);
+          const previous = button.textContent;
+          button.textContent = "Copied";
+          button.disabled = true;
+          window.setTimeout(() => {
+            button.textContent = previous;
+            button.disabled = false;
+          }, 900);
+        } catch {
+          button.textContent = "Select text";
+        }
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        navLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+
+    document.querySelectorAll("header[id], section[id]").forEach((section) => observer.observe(section));
+  </script>
+</body>
+</html>
